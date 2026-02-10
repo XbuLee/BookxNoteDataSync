@@ -127,6 +127,8 @@ export class SyncManager {
         // 检查是否已存在映射
         let notePath = this.mappingManager.getNotePath(bookId);
         let isNew = false;
+        let needsMove = false;
+        let oldFilePath: string | null = null;
 
         if (!notePath) {
             // 新书，需要创建笔记
@@ -136,6 +138,39 @@ export class SyncManager {
                 this.notesFolder
             );
             notePath = normalizePath(`${this.notesFolder}/${fileName}.md`);
+        } else {
+            // 已有映射，检查文件是否在mapping记录的位置
+            const fileAtMappingPath = this.app.vault.getAbstractFileByPath(notePath);
+
+            if (!(fileAtMappingPath instanceof TFile)) {
+                // mapping记录的路径上没有文件，查找是否有同名文件在其他位置
+                const fileName = bookData.book.name + '.md';
+                const allFiles = this.app.vault.getMarkdownFiles();
+
+                for (const file of allFiles) {
+                    if (file.basename === bookData.book.name) {
+                        // 找到了同名文件但位置不对
+                        oldFilePath = file.path;
+                        needsMove = true;
+                        this.logger.info(`检测到文件位置变更: ${oldFilePath} -> ${notePath}`);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 如果需要移动文件
+        if (needsMove && oldFilePath) {
+            const oldFile = this.app.vault.getAbstractFileByPath(oldFilePath);
+            if (oldFile instanceof TFile) {
+                // 确保目标文件夹存在
+                const folderPath = notePath.substring(0, notePath.lastIndexOf('/'));
+                await this.ensureFolderExists(folderPath);
+
+                // 移动文件到新位置
+                await this.app.fileManager.renameFile(oldFile, notePath);
+                this.logger.info(`文件已移动: ${oldFilePath} -> ${notePath}`);
+            }
         }
 
         // 生成笔记内容
@@ -152,7 +187,7 @@ export class SyncManager {
             bookData.markups.length
         );
 
-        this.logger.info(`${isNew ? '创建' : '更新'}笔记: ${bookData.book.name}`);
+        this.logger.info(`${isNew ? '创建' : needsMove ? '移动并更新' : '更新'}笔记: ${bookData.book.name}`);
     }
 
     /**

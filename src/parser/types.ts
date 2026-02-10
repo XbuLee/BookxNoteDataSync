@@ -23,7 +23,7 @@ export interface Markup {
 	id: number;
 	date: string;
 	page: number;
-	type: number;           // 1=文本高亮, 2=截图/手写, 5=文本高亮
+	type: number;           // 1=文本高亮, 2=截图/手写, 5=文本高亮, 9=文本框
 	// 文本高亮相关
 	originaltext?: string;  // 文本高亮的原文
 	fillcolor?: string;     // 高亮颜色 (ARGB格式，如 "ffffed99")
@@ -36,12 +36,16 @@ export interface Markup {
 		text: string;
 	}>;
 	// 截图相关
-	content?: string;       // 标注内容
+	content?: string;       // 批注内容
 	imgfile?: string;       // 截图文件名（在imgfiles文件夹）
 	annotations?: Array<{   // 附加的截图标注
 		content: string;      // 图片文件名
 		style: number;
 	}>;
+	// 新增字段
+	title?: string;         // 可选标题
+	underline?: boolean;    // 是否下划线
+	linecolor?: string;     // 线条颜色 (ARGB格式)
 	// 其他字段
 	uuid: string;
 	docid?: number;         // 文档ID

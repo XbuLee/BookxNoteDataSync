@@ -11,10 +11,10 @@ import { StatusBarManager } from './ui/StatusBar';
 export default class BookxNoteSyncPlugin extends Plugin {
 	settings: BookxNoteSyncSettings;
 	private logger: Logger;
-	private parser: BookxNoteParser | null = null;
+	parser: BookxNoteParser | null = null;
 	private mappingManager: MappingManager | null = null;
 	private noteGenerator: NoteGenerator | null = null;
-	private syncManager: SyncManager | null = null;
+	syncManager: SyncManager | null = null;
 	private statusBarManager: StatusBarManager | null = null;
 	private statusBarItem: HTMLElement | null = null;
 
@@ -25,33 +25,6 @@ export default class BookxNoteSyncPlugin extends Plugin {
 		this.logger = new Logger(this.settings.enableSyncLog);
 		this.logger.info('BookxNote同步插件加载中...');
 
-		// 添加命令：全量同步
-		this.addCommand({
-			id: 'sync-all',
-			name: '全量同步所有笔记',
-			callback: async () => {
-				await this.performSync('all');
-			}
-		});
-
-		// 添加命令：增量同步
-		this.addCommand({
-			id: 'sync-incremental',
-			name: '增量同步更新',
-			callback: async () => {
-				await this.performSync('incremental');
-			}
-		});
-
-		// 添加命令：选择书籍同步
-		this.addCommand({
-			id: 'select-books',
-			name: '选择书籍同步',
-			callback: async () => {
-				await this.selectAndSyncBooks();
-			}
-		});
-
 		// 添加命令：打开同步日志
 		this.addCommand({
 			id: 'open-log',
@@ -61,10 +34,20 @@ export default class BookxNoteSyncPlugin extends Plugin {
 			}
 		});
 
-		// 添加Ribbon图标按钮
-		this.addRibbonIcon('book-open', 'BookxNote同步', async (evt: MouseEvent) => {
-			// 默认执行增量同步
-			await this.performSync('incremental');
+		// 添加Ribbon图标按钮（增量同步）
+		this.addRibbonIcon('sync', 'BookxNote增量同步', async (evt: MouseEvent) => {
+			try {
+				const init = await this.initSyncComponents();
+				if (!init || !this.syncManager) {
+					new Notice('同步组件初始化失败');
+					return;
+				}
+				const result = await this.syncManager.syncIncremental();
+				new Notice(`增量同步完成！成功: ${result.success}, 失败: ${result.failed}, 跳过: ${result.skipped}`);
+			} catch (error) {
+				const err = error as Error;
+				new Notice('同步失败：' + err.message);
+			}
 		});
 
 		// 添加设置Tab
@@ -107,9 +90,9 @@ export default class BookxNoteSyncPlugin extends Plugin {
 	}
 
 	/**
-	 * 初始化同步组件
+	 * 初始化同步组件（公开，供设置页面调用）
 	 */
-	private async initSyncComponents(): Promise<boolean> {
+	async initSyncComponents(): Promise<boolean> {
 		// 验证配置
 		if (!this.settings.bookxnoteDataPath) {
 			this.logger.error('请先在设置中配置BookxNote数据路径');
@@ -138,9 +121,14 @@ export default class BookxNoteSyncPlugin extends Plugin {
 		this.noteGenerator = new NoteGenerator(
 			this.logger,
 			this.settings.bookxnoteDataPath,
-			this.settings.preserveHighlightColor,
+			this.settings.preserveColor,
 			this.settings.showPageNumber,
-			this.settings.showDateTime
+			this.settings.showDateTime,
+			this.settings.template,
+			this.settings.weakenOriginalText,
+			this.settings.originalTextItalic,
+			this.settings.originalTextFontSize,
+			this.settings.originalTextOpacity
 		);
 
 		// 初始化同步管理器
@@ -305,6 +293,28 @@ export default class BookxNoteSyncPlugin extends Plugin {
 		} catch (error) {
 			this.logger.error('重建映射关系失败', error);
 		}
+	}
+
+	/**
+	 * 执行全量同步（供设置页面调用）
+	 */
+	async performFullSync(): Promise<{ success: number; failed: number }> {
+		const initialized = await this.initSyncComponents();
+		if (!initialized || !this.syncManager) {
+			throw new Error('同步组件未初始化');
+		}
+		return await this.syncManager.syncAll();
+	}
+
+	/**
+	 * 同步指定书籍（供设置页面调用）
+	 */
+	async performBooksSync(bookIds: string[]): Promise<{ success: number; failed: number }> {
+		const initialized = await this.initSyncComponents();
+		if (!initialized || !this.syncManager) {
+			throw new Error('同步组件未初始化');
+		}
+		return await this.syncManager.syncBooks(bookIds);
 	}
 }
 

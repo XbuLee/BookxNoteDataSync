@@ -109,6 +109,13 @@ export class MappingManager {
     }
 
     /**
+     * 获取所有映射
+     */
+    getAllMappings(): Record<string, MappingEntry> {
+        return this.mappingData.mappings;
+    }
+
+    /**
      * 处理重名，返回可用的文件名
      */
     async handleDuplicateName(baseName: string, notesFolder: string): Promise<string> {
@@ -171,12 +178,5 @@ export class MappingManager {
                 this.logger.debug(`文件夹已存在: ${currentPath}`);
             }
         }
-    }
-
-    /**
-     * 获取所有映射
-     */
-    getAllMappings(): MappingData {
-        return this.mappingData;
     }
 }
