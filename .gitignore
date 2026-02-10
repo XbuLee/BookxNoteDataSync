@@ -20,3 +20,16 @@ data.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
+
+# BookxNote 数据目录（包含个人阅读数据）
+BookxNoteData*/
+
+# 测试数据和示例
+test-data/
+examples/data/
+
+# 映射文件可能包含个人路径信息
+**/bookxnote-sync/
+**/.bookxnote-sync/
+mapping.json
+.mapping.json

@@ -1,8 +1,19 @@
-/*
+/* BookxNote Sync Plugin Styles */
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+/* 添加自定义样式 */
+.bookxnote-sync-modal {
+    padding: 20px;
+}
 
-If your plugin does not need CSS, delete this file.
+.bookxnote-book-item {
+    padding: 8px;
+    cursor: pointer;
+}
 
-*/
+.bookxnote-book-item:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+.bookxnote-book-item.selected {
+    background-color: var(--background-modifier-active-hover);
+}

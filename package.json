@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "bookxnote-datasync",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Obsidian plugin to sync BookxNote highlights and annotations",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

@@ -1,90 +1,173 @@
-# Obsidian Sample Plugin
+# BookxNote DataSync
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+一个用于将 BookxNote 高亮和批注同步到 Obsidian 的插件。
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## 功能特性
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+### 核心同步功能
+- ✅ **全量同步** - 同步所有 BookxNote 书籍到 Obsidian
+- ✅ **增量同步** - 智能检测并只同步新增的高亮和批注
+- ✅ **单本同步** - 通过书籍选择器选择特定书籍同步
+- ✅ **多本同步** - 批量选择多本书籍进行同步
 
-## First time developing plugins?
+### 智能功能
+- 📚 **自动去重** - 智能处理同名书籍，自动添加序号
+- 🔄 **增量更新** - 追踪已同步的笔记数量，只添加新增内容
+- 🔗 **双向链接** - 每条笔记都包含回链，可直接跳转到 BookxNote 对应位置
+- 🎨 **颜色保留** - 可选择保留 BookxNote 中的高亮颜色
+- 🖼️ **图片支持** - 支持截图和标注图片的引用
 
-Quick starting guide for new plugin devs:
+### 用户体验
+- 🎯 **书籍选择器** - 支持模糊搜索和多选
+- 📊 **状态栏显示** - 实时显示同步状态和结果
+- 📝 **同步日志** - 详细记录同步过程，便于调试
+- ⚙️ **灵活配置** - 可自定义笔记格式、路径等
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+## 安装
 
-## Releasing new releases
+### 手动安装
+1. 下载最新的 `main.js`、`manifest.json` 和 `styles.css`
+2. 在 Obsidian vault 中创建文件夹：`.obsidian/plugins/bookxnote-datasync/`
+3. 将上述文件复制到该文件夹
+4. 重启 Obsidian
+5. 在设置中启用 "BookxNote DataSync" 插件
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+## 配置
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+打开 Obsidian 设置 → BookxNote DataSync
 
-## Adding your plugin to the community plugin list
+### 必填配置
+- **BookxNote 数据文件夹路径** - BookxNote 数据目录的绝对路径
+  - 例如：`E:\OneDrive\BookxNoteData-Onedrive`
+- **Obsidian 笔记存放文件夹** - 相对于 vault 根目录的路径
+  - 例如：`读书笔记`
+- **映射文件存放文件夹** - 用于存储同步映射关系
+  - 默认：`bookxnote-sync`
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### 可选配置
+- ☑️ **保留高亮颜色** - 在笔记中使用 `<mark>` 标签保留原始颜色
+- ☑️ **显示同步状态** - 在状态栏显示同步信息
+- ☑️ **启用同步日志** - 记录详细的同步日志
+- ☑️ **显示页码** - 在笔记中显示高亮所在页码（技术笔记可关闭）
+- ☑️ **显示时间** - 在笔记中显示高亮创建时间（技术笔记可关闭）
 
-## How to use
+## 使用方法
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+### 快速开始
+1. 配置 BookxNote 数据路径和笔记存放位置
+2. 点击左侧边栏的 📖 图标（Ribbon 按钮）
+3. 或使用命令面板（Ctrl+P）执行同步命令
 
-## Manually installing the plugin
+### 可用命令
+- `BookxNote: 全量同步所有笔记` - 同步所有书籍
+- `BookxNote: 增量同步更新` - 只同步有更新的书籍
+- `BookxNote: 选择书籍同步` - 打开书籍选择器
+- `BookxNote: 重建映射关系` - 重新扫描并建立映射
+- `BookxNote: 打开同步日志` - 查看详细日志
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+### 书籍选择器
+- **搜索**：输入书名进行模糊搜索
+- **选择**：点击或使用 Enter 键切换选中状态
+- **确认**：按 Ctrl+Enter 开始同步选中的书籍
 
-## Improve code quality with eslint
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+## 生成的笔记格式
 
-## Funding URL
+```markdown
+---
+book_id: "uuid"
+book_title: "书名"
+book_path: "文件路径"
+cover: "封面路径"
+sync_date: 2026-02-10T10:08:00+08:00
+---
 
-You can include funding URLs where people who use your plugin can financially support it.
+# 📖 书名
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+![封面](...)
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+## 📌 书籍信息
+- **文件路径**: [打开文件](file:///...)
+- **文件名**: 文件名.epub
+- **BookxNote**: [打开笔记本](bookxnotepro://opennote/...)
+
+---
+
+## 📝 高亮与批注
+
+### 📄 第1页 | 2026-02-10 09:13:20
+
+<mark style="background: #FEEDB9">高亮文本</mark>
+
+[🔗](bookxnotepro://opennote/?nb=...&book=...&page=1&x=134&y=164&id=1&uuid=...)
+
+### 📄 第2页 | 2026-02-10 10:01:37
+
+**批注**: 我的想法
+
+![截图](...)
+
+[🔗](bookxnotepro://opennote/...)
 ```
 
-If you have multiple URLs, you can also do:
+## 工作原理
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+### 同步流程
+1. 读取 BookxNote 数据目录中的 `notebooks/manifest.json`
+2. 解析每本书的 `manifest.json` 和 `markups.json`
+3. 检查映射文件判断是否已同步
+4. 生成或更新 Obsidian 笔记
+5. 更新映射关系
+
+### 映射文件
+插件使用 `mapping.json` 追踪同步状态：
+- 记录 BookxNote 书籍 ID 与 Obsidian 笔记路径的对应关系
+- 记录已同步的标记数量，用于增量更新
+- 处理重名冲突
+
+## 常见问题
+
+### 出现重复笔记怎么办？
+1. 删除重复的笔记
+2. 执行 `BookxNote: 重建映射关系` 命令
+3. 重新同步
+
+### 映射文件保存失败
+- 检查映射文件夹路径是否正确
+- 确保使用 `bookxnote-sync`（不要以 `.` 开头）
+- 查看开发者控制台（Ctrl+Shift+I）获取详细错误信息
+
+### 图片无法显示
+- 确保 BookxNote 数据路径配置正确
+- 图片使用绝对路径引用，指向 BookxNote 数据目录
+
+### 回链无法打开
+- 确保安装了 BookxNote Pro
+- 检查 BookxNote 是否正在运行
+
+## 开发
+
+### 构建
+```bash
+npm install
+npm run build
 ```
 
-## API Documentation
+### 开发模式
+```bash
+npm run dev
+```
 
-See https://docs.obsidian.md
+## 技术栈
+- TypeScript
+- Obsidian Plugin API
+- esbuild
+
+## 许可证
+0-BSD
+
+## 作者
+XbuLee
+
+---
+
+**提示**：首次使用建议先对少量书籍进行测试，确认配置正确后再执行全量同步。
